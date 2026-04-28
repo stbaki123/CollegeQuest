@@ -1,0 +1,236 @@
+/* ====== SCREENS.CSS — Screen-specific Layouts ====== */
+
+/* --- Onboarding Screen --- */
+.onboarding-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 24px;
+  text-align: center;
+  position: relative;
+}
+
+.system-text-block {
+  max-width: 480px;
+  margin-bottom: 32px;
+}
+
+.system-line {
+  font-family: var(--font-display);
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: var(--accent-purple);
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  margin-bottom: 12px;
+  min-height: 1.5em;
+  text-shadow: 0 0 20px var(--accent-purple-glow);
+}
+
+.system-label {
+  font-family: var(--font-display);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  display: block;
+  margin-bottom: 12px;
+}
+
+.onboarding-input-group {
+  max-width: 360px;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.onboarding-input-group .input-dark {
+  text-align: center;
+  font-size: 1.1rem;
+  font-weight: 600;
+  padding: 16px;
+}
+
+.onboarding-welcome {
+  max-width: 480px;
+}
+
+.welcome-name {
+  font-size: 1.5rem !important;
+  color: var(--accent-gold) !important;
+  margin-bottom: 16px !important;
+}
+
+.welcome-rank {
+  font-size: 1rem !important;
+  color: var(--text-secondary) !important;
+}
+
+.welcome-quest {
+  font-size: 0.9rem !important;
+  color: var(--accent-emerald) !important;
+}
+
+/* --- Quest Detail Screen --- */
+.quest-detail-header {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.quest-detail-header h1 {
+  font-family: var(--font-display);
+  font-size: 1.3rem;
+  font-weight: 900;
+  color: var(--text-primary);
+  margin-bottom: 4px;
+}
+
+.quest-detail-header .quest-subtitle {
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.quest-detail-header .quest-xp-badge {
+  display: inline-block;
+  margin-top: 8px;
+  padding: 4px 10px;
+  background: rgba(251, 191, 36, 0.1);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--accent-gold);
+}
+
+.quest-detail-content {
+  color: var(--text-secondary);
+  font-size: 0.95rem;
+  line-height: 1.8;
+  margin-bottom: 32px;
+}
+
+.quest-detail-content h2 {
+  color: var(--accent-purple);
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  margin: 24px 0 10px 0;
+  letter-spacing: 0.06em;
+}
+
+.quest-detail-content h3 {
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  margin: 18px 0 8px 0;
+}
+
+.quest-detail-content p {
+  margin-bottom: 12px;
+}
+
+.quest-detail-content ul {
+  margin: 10px 0;
+  padding-left: 20px;
+}
+
+.quest-detail-content li {
+  margin-bottom: 6px;
+}
+
+.quest-detail-content .callout {
+  background: var(--bg-tertiary);
+  border-left: 3px solid var(--accent-purple);
+  padding: 14px 16px;
+  margin: 16px 0;
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+  font-size: 0.9rem;
+}
+
+.quest-detail-content strong {
+  color: var(--text-primary);
+}
+
+.quest-detail-content em {
+  color: var(--accent-gold);
+  font-style: normal;
+  font-weight: 600;
+}
+
+.quest-detail-actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 24px;
+  padding-top: 20px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.quest-detail-actions .btn {
+  flex: 1;
+}
+
+/* --- Responsive Breakpoints --- */
+@media (min-width: 768px) {
+  .screen-content {
+    padding: 32px 24px 100px 24px;
+  }
+  
+  .screen-title {
+    font-size: 1.8rem;
+  }
+  
+  .system-line {
+    font-size: 1.4rem;
+  }
+  
+  .onboarding-input-group .input-dark {
+    font-size: 1.2rem;
+    padding: 18px;
+  }
+  
+  .quick-actions {
+    gap: 14px;
+  }
+  
+  .quest-card {
+    padding: 22px;
+  }
+  
+  .bottom-nav {
+    max-width: 480px;
+    left: 50%;
+    transform: translateX(-50%);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    border-left: 1px solid var(--border-subtle);
+    border-right: 1px solid var(--border-subtle);
+  }
+}
+
+@media (min-width: 1024px) {
+  .screen-content {
+    max-width: 720px;
+    padding: 40px 32px 100px 32px;
+  }
+  
+  .reader-content {
+    max-width: 800px;
+  }
+}
+
+/* --- Empty State --- */
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-muted);
+}
+.empty-state-icon {
+  font-size: 3rem;
+  margin-bottom: 12px;
+  opacity: 0.5;
+}
+.empty-state-text {
+  font-size: 0.9rem;
+}

@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="CollegeQuest — A gamified student learning system. Level up your academic life with manhwa RPG-style quests." />
+  <title>CollegeQuest — Level Up Your College Life</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/main.css" />
+  <link rel="stylesheet" href="css/components.css" />
+  <link rel="stylesheet" href="css/animations.css" />
+  <link rel="stylesheet" href="css/screens.css" />
+  <link rel="stylesheet" href="css/visuals.css" />
+</head>
+<body>
+  <canvas id="particle-canvas"></canvas>
+  <div class="scanline-overlay"></div>
+
+  <!-- Level Up Overlay -->
+  <div id="screen-levelup" class="screen overlay-screen" style="display:none;">
+    <div class="levelup-container">
+      <div class="levelup-flash"></div>
+      <div class="levelup-icon">⬆️</div>
+      <h1 class="levelup-title">LEVEL UP!</h1>
+      <p class="levelup-rank" id="levelup-rank"></p>
+      <div class="levelup-xp" id="levelup-xp"></div>
+      <button class="btn btn-primary btn-glow" id="levelup-continue">CONTINUE</button>
+    </div>
+  </div>
+
+  <!-- XP Notification -->
+  <div id="xp-notification" class="xp-notification" style="display:none;">
+    <span id="xp-notification-text">+100 XP</span>
+  </div>
+
+  <!-- ONBOARDING -->
+  <div id="screen-onboarding" class="screen active-screen">
+    <div class="onboarding-container">
+      <div class="system-text-block">
+        <p class="system-line" id="sys-line-1"></p>
+        <p class="system-line" id="sys-line-2"></p>
+        <p class="system-line" id="sys-line-3"></p>
+      </div>
+      <div class="onboarding-input-group" id="onboarding-input" style="display:none;">
+        <label class="system-label" for="player-name-input">ENTER YOUR NAME, PLAYER</label>
+        <input type="text" id="player-name-input" class="input-dark input-glow" placeholder="Your name..." maxlength="24" autocomplete="off" />
+        <button class="btn btn-primary btn-glow" id="onboarding-submit">INITIALIZE</button>
+      </div>
+      <div class="onboarding-welcome" id="onboarding-welcome" style="display:none;">
+        <p class="system-line welcome-name" id="welcome-name"></p>
+        <p class="system-line welcome-rank" id="welcome-rank"></p>
+        <p class="system-line welcome-quest" id="welcome-quest"></p>
+      </div>
+      <button class="btn-skip" id="onboarding-skip" style="display:none;">Skip Intro →</button>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="screen-dashboard" class="screen" style="display:none;">
+    <div class="screen-content">
+      <header class="dashboard-header">
+        <div class="player-info">
+          <div class="player-avatar" id="dash-avatar">⚔️</div>
+          <div class="player-details">
+            <h2 class="player-name" id="dash-player-name">Player</h2>
+            <p class="player-level" id="dash-player-level">Level 1: Freshman Player</p>
+          </div>
+        </div>
+        <div class="xp-bar-container">
+          <div class="xp-bar-label"><span id="dash-xp-current">0</span> / <span id="dash-xp-next">200</span> XP</div>
+          <div class="xp-bar"><div class="xp-bar-fill" id="dash-xp-fill"></div></div>
+        </div>
+      </header>
+      <div class="card card-streak" id="dash-streak-card">
+        <div class="streak-icon">🔥</div>
+        <div class="streak-info">
+          <span class="streak-label">DAILY STREAK</span>
+          <span class="streak-count" id="dash-streak">0 days</span>
+        </div>
+      </div>
+      <!-- V2 Dashboard Widgets -->
+      <div id="dash-widgets"></div>
+      <section class="dashboard-section">
+        <h3 class="section-title">📜 QUEST LOG</h3>
+        <div class="quest-log-summary" id="dash-quest-log"></div>
+        <button class="btn btn-secondary btn-sm" id="dash-view-quests">VIEW ALL QUESTS</button>
+      </section>
+      <section class="dashboard-section">
+        <h3 class="section-title">🏅 BADGES</h3>
+        <div class="badge-row" id="dash-badges"></div>
+      </section>
+      <section class="dashboard-section">
+        <h3 class="section-title">📊 COMPLETION</h3>
+        <div class="completion-bar-container">
+          <div class="completion-bar"><div class="completion-bar-fill" id="dash-completion-fill"></div></div>
+          <span class="completion-label" id="dash-completion-text">0%</span>
+        </div>
+      </section>
+      <section class="dashboard-section">
+        <h3 class="section-title">⚡ QUICK ACTIONS</h3>
+        <div class="quick-actions">
+          <button class="btn btn-action" id="dash-action-daily">📝 Daily Log</button>
+          <button class="btn btn-action" id="dash-action-ebook">📖 Ebook</button>
+          <button class="btn btn-action" id="dash-action-library">📚 Library</button>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <!-- QUEST LIST -->
+  <div id="screen-quests" class="screen" style="display:none;">
+    <div class="screen-content">
+      <header class="screen-header">
+        <h1 class="screen-title">⚔️ QUEST LOG</h1>
+        <p class="screen-subtitle">Complete quests to earn XP and level up</p>
+      </header>
+      <div class="quest-list" id="quest-list"></div>
+    </div>
+  </div>
+
+  <!-- QUEST DETAIL -->
+  <div id="screen-quest-detail" class="screen" style="display:none;">
+    <div class="screen-content">
+      <button class="btn-back" id="quest-detail-back">← Back to Quests</button>
+      <div class="quest-detail-header" id="quest-detail-header"></div>
+      <div class="quest-detail-content" id="quest-detail-content"></div>
+      <div class="quest-detail-actions" id="quest-detail-actions"></div>
+    </div>
+  </div>
+
+  <!-- QUIZ -->
+  <div id="screen-quiz" class="screen" style="display:none;">
+    <div class="screen-content">
+      <header class="quiz-header">
+        <h2 class="quiz-title" id="quiz-title">QUEST QUIZ</h2>
+        <div class="quiz-progress"><span id="quiz-q-num">1</span> / <span id="quiz-q-total">5</span></div>
+        <div class="quiz-progress-bar"><div class="quiz-progress-fill" id="quiz-progress-fill"></div></div>
+      </header>
+      <div class="quiz-question-container" id="quiz-question-container">
+        <p class="quiz-question" id="quiz-question"></p>
+        <div class="quiz-options" id="quiz-options"></div>
+      </div>
+      <div class="quiz-feedback" id="quiz-feedback" style="display:none;"><p id="quiz-feedback-text"></p></div>
+      <button class="btn btn-primary btn-glow" id="quiz-next-btn" style="display:none;">NEXT →</button>
+      <button class="btn btn-primary btn-glow" id="quiz-submit-btn">SUBMIT ANSWER</button>
+    </div>
+  </div>
+
+  <!-- QUIZ RESULTS -->
+  <div id="screen-quiz-results" class="screen" style="display:none;">
+    <div class="screen-content results-content">
+      <div class="results-icon" id="results-icon">⚡</div>
+      <h1 class="results-title" id="results-title">QUEST COMPLETE</h1>
+      <div class="results-score">
+        <span class="results-percentage" id="results-percentage">100%</span>
+        <p class="results-label" id="results-label">PERFECT RECALL</p>
+      </div>
+      <div class="results-xp"><span id="results-xp-amount">+100 XP</span></div>
+      <div class="results-breakdown" id="results-breakdown"></div>
+      <div class="results-actions">
+        <button class="btn btn-primary btn-glow" id="results-continue">CONTINUE</button>
+        <button class="btn btn-secondary" id="results-retry" style="display:none;">RETRY QUIZ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- DAILY LOG -->
+  <div id="screen-dailylog" class="screen" style="display:none;">
+    <div class="screen-content">
+      <header class="screen-header">
+        <h1 class="screen-title">📝 DAILY QUEST LOG</h1>
+        <p class="screen-subtitle" id="dailylog-date"></p>
+      </header>
+      <div class="dailylog-tabs">
+        <button class="tab-btn active" data-tab="today" id="tab-today">Today</button>
+        <button class="tab-btn" data-tab="history" id="tab-history">History</button>
+      </div>
+      <div class="dailylog-form" id="dailylog-form">
+        <div class="log-section">
+          <h3 class="log-section-title">🌅 MORNING QUEST</h3>
+          <p class="log-section-desc">What is your main goal today?</p>
+          <input type="text" class="input-dark" id="log-morning" placeholder="My main goal today is..." />
+        </div>
+        <div class="log-section">
+          <h3 class="log-section-title">⚔️ MAIN QUESTS</h3>
+          <p class="log-section-desc">3 subjects or tasks to complete</p>
+          <div class="log-quest-inputs">
+            <div class="log-quest-row"><input type="checkbox" id="main-q1-check" /><input type="text" class="input-dark" id="main-q1" placeholder="Main Quest 1..." /></div>
+            <div class="log-quest-row"><input type="checkbox" id="main-q2-check" /><input type="text" class="input-dark" id="main-q2" placeholder="Main Quest 2..." /></div>
+            <div class="log-quest-row"><input type="checkbox" id="main-q3-check" /><input type="text" class="input-dark" id="main-q3" placeholder="Main Quest 3..." /></div>
+          </div>
+        </div>
+        <div class="log-section">
+          <h3 class="log-section-title">🎯 SIDE QUESTS</h3>
+          <p class="log-section-desc">Optional tasks if time allows</p>
+          <div class="log-quest-inputs">
+            <div class="log-quest-row"><input type="checkbox" id="side-q1-check" /><input type="text" class="input-dark" id="side-q1" placeholder="Side Quest 1..." /></div>
+            <div class="log-quest-row"><input type="checkbox" id="side-q2-check" /><input type="text" class="input-dark" id="side-q2" placeholder="Side Quest 2..." /></div>
+          </div>
+        </div>
+        <div class="log-section">
+          <h3 class="log-section-title">👹 BOSS PREP</h3>
+          <p class="log-section-desc">Any upcoming exam or deadline?</p>
+          <input type="text" class="input-dark" id="log-boss" placeholder="Exam, project, deadline..." />
+        </div>
+        <div class="log-section">
+          <h3 class="log-section-title">🔮 REFLECTION</h3>
+          <p class="log-section-desc">What did you complete today?</p>
+          <textarea class="input-dark textarea-dark" id="log-reflection" placeholder="Today I completed..." rows="3"></textarea>
+        </div>
+        <div class="dailylog-actions">
+          <button class="btn btn-primary btn-glow" id="log-save">💾 SAVE LOG (+10 XP)</button>
+          <button class="btn btn-secondary" id="log-export">📋 EXPORT AS TEXT</button>
+        </div>
+      </div>
+      <div class="dailylog-history" id="dailylog-history" style="display:none;">
+        <div id="history-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EBOOK -->
+  <div id="screen-ebook" class="screen" style="display:none;">
+    <div class="screen-content">
+      <header class="screen-header">
+        <h1 class="screen-title">📖 THE COLLEGE QUEST GUIDE</h1>
+        <p class="screen-subtitle">Your essential handbook for leveling up</p>
+      </header>
+      <div class="chapter-list" id="chapter-list"></div>
+    </div>
+  </div>
+
+  <!-- EBOOK READER -->
+  <div id="screen-ebook-reader" class="screen" style="display:none;">
+    <div class="screen-content reader-content">
+      <button class="btn-back" id="ebook-reader-back">← Back to Chapters</button>
+      <div class="reader-header" id="reader-header"></div>
+      <div class="reader-body" id="reader-body"></div>
+      <div class="reader-nav">
+        <button class="btn btn-secondary" id="reader-prev">← PREV</button>
+        <button class="btn btn-secondary" id="reader-next">NEXT →</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LIBRARY -->
+  <div id="screen-library" class="screen" style="display:none;">
+    <div class="screen-content">
+      <header class="screen-header">
+        <h1 class="screen-title">📚 SELF-HELP LIBRARY</h1>
+        <p class="screen-subtitle">Side Quests — each read earns +25 XP</p>
+      </header>
+      <div class="library-tabs" id="library-tabs">
+        <button class="library-tab active" data-tab="all" id="lib-tab-all">All Articles</button>
+        <button class="library-tab" data-tab="active" id="lib-tab-active">Active Quests</button>
+        <button class="library-tab scholar-tab" data-tab="scholar" id="lib-tab-scholar">Scholar</button>
+      </div>
+      <div class="library-list" id="library-list"></div>
+    </div>
+  </div>
+
+  <!-- LIBRARY READER -->
+  <div id="screen-library-reader" class="screen" style="display:none;">
+    <div class="screen-content reader-content">
+      <button class="btn-back" id="library-reader-back">← Back to Library</button>
+      <div class="reader-header" id="library-reader-header"></div>
+      <div class="reader-body" id="library-reader-body"></div>
+      <div id="library-reader-quests"></div>
+      <div class="library-reader-actions" id="library-reader-actions"></div>
+    </div>
+  </div>
+
+  <!-- SCHOLAR LOG -->
+  <div id="screen-scholar-log" class="screen" style="display:none;">
+    <div class="screen-content">
+      <button class="btn-back" id="scholar-log-back">← Back to Library</button>
+      <div id="scholar-log-content"></div>
+    </div>
+  </div>
+
+  <!-- FOUNDER -->
+  <div id="screen-founder" class="screen" style="display:none;">
+    <div class="screen-content reader-content">
+      <header class="screen-header">
+        <h1 class="screen-title">🎮 THE FOUNDER'S STORY</h1>
+        <p class="screen-subtitle">Why CollegeQuest Exists</p>
+      </header>
+      <div class="founder-content" id="founder-content"></div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav class="bottom-nav" id="bottom-nav" style="display:none;">
+    <button class="nav-btn active" data-screen="dashboard" id="nav-dashboard">
+      <span class="nav-icon">🏠</span><span class="nav-label">Home</span>
+    </button>
+    <button class="nav-btn" data-screen="quests" id="nav-quests">
+      <span class="nav-icon">⚔️</span><span class="nav-label">Quests</span>
+    </button>
+    <button class="nav-btn" data-screen="dailylog" id="nav-dailylog">
+      <span class="nav-icon">📝</span><span class="nav-label">Daily</span>
+    </button>
+    <button class="nav-btn" data-screen="ebook" id="nav-ebook">
+      <span class="nav-icon">📖</span><span class="nav-label">Ebook</span>
+    </button>
+    <button class="nav-btn" data-screen="library" id="nav-library">
+      <span class="nav-icon">📚</span><span class="nav-label">Library</span>
+    </button>
+    <button class="nav-btn" data-screen="founder" id="nav-founder">
+      <span class="nav-icon">🎮</span><span class="nav-label">About</span>
+    </button>
+  </nav>
+
+  <script src="js/data/quests-data.js"></script>
+  <script src="js/data/ebook-data.js"></script>
+  <script src="js/data/library-data.js"></script>
+  <script src="js/data/scholar-quests-data.js"></script>
+  <script src="js/particles.js"></script>
+  <script src="js/state.js"></script>
+  <script src="js/onboarding.js"></script>
+  <script src="js/dashboard.js"></script>
+  <script src="js/quests.js"></script>
+  <script src="js/dailylog.js"></script>
+  <script src="js/ebook.js"></script>
+  <script src="js/library.js"></script>
+  <script src="js/founder.js"></script>
+  <script src="js/welcome-back.js"></script>
+  <script src="js/floating-tracker.js"></script>
+  <script src="js/scholar-log.js"></script>
+  <script src="js/tier2-quests.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
